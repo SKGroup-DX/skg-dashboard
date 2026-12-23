@@ -2348,11 +2348,13 @@ async function deleteHr_(id) {
 // 段ボールトップ100（排出量ランキング）
 // ============================================================
 // 明細は約1,900件あり全件を送ると重いため、集計とランキングはGAS側で行い、
-// 上位50件（各月の推移つき）だけを受け取る。順位帯の切り替えはこの中で完結する。
+// 上位100件（各月の推移つき）だけを受け取る。順位帯の切り替えはこの中で完結する。
 let cachedDanboru = null;          // 直近に取得した集計結果
 let danboruBand = 0;               // 表示中の順位帯（0=1〜10位, 1=11〜20位, …）
 let danboruChart = null;
-const DANBORU_BANDS = [[1, 10], [11, 20], [21, 30], [31, 40], [41, 50]];
+// 月別推移の順位帯（10位ずつ、トップ100まで）。件数が足りない帯はタブに出さない
+const DANBORU_BANDS = [[1, 10], [11, 20], [21, 30], [31, 40], [41, 50],
+                        [51, 60], [61, 70], [71, 80], [81, 90], [91, 100]];
 
 // 集計条件（単位・期間）ごとに結果をとっておき、切り替え直後は通信しない
 const danboruCache = {};
@@ -2435,7 +2437,7 @@ function renderDanboruBandTabs_() {
   wrap.innerHTML = DANBORU_BANDS.map(function(b, i) {
     if (b[0] > total) return '';
     const cls = 'item-tab' + (i === danboruBand ? ' active' : '');
-    return '<div class="' + cls + '" onclick="setDanboruBand(' + i + ')">' + b[0] + '〜' + b[1] + '位</div>';
+    return '<div class="' + cls + '" onclick="setDanboruBand(' + i + ')">' + b[0] + '〜' + Math.min(b[1], total) + '位</div>';
   }).join('');
 }
 
@@ -2525,7 +2527,7 @@ function renderDanboruChart_() {
   const band = DANBORU_BANDS[danboruBand];
   const rows = d.list.filter(function(r) { return r.rank >= band[0] && r.rank <= band[1]; });
   document.getElementById('danboru-chart-note').textContent =
-    band[0] + '〜' + band[1] + '位の月別推移（単位: t）';
+    band[0] + '〜' + (rows.length ? rows[rows.length - 1].rank : band[1]) + '位の月別推移（単位: t）';
 
   const palette = ['#1F4E78', '#2E8B57', '#C0504D', '#8064A2', '#4BACC6',
                    '#F79646', '#9BBB59', '#D99694', '#4F81BD', '#948A54'];
@@ -2598,7 +2600,9 @@ function toggleDanboruSeries_(i) {
 let cachedSanpai = null;          // 直近に取得した集計結果
 let sanpaiBand = 0;               // 表示中の順位帯（0=1〜10位, 1=11〜20位, …）
 let sanpaiChart = null;
-const SANPAI_BANDS = [[1, 10], [11, 20], [21, 30], [31, 40], [41, 50]];
+// 月別推移の順位帯（10位ずつ、トップ100まで）。件数が足りない帯はタブに出さない
+const SANPAI_BANDS = [[1, 10], [11, 20], [21, 30], [31, 40], [41, 50],
+                        [51, 60], [61, 70], [71, 80], [81, 90], [91, 100]];
 
 // 集計条件ごとに結果を持っておき、条件を戻したときは通信しない
 const sanpaiCache = {};
@@ -2680,7 +2684,7 @@ function renderSanpaiBandTabs_() {
   wrap.innerHTML = SANPAI_BANDS.map(function(b, i) {
     if (b[0] > total) return '';
     const cls = 'item-tab' + (i === sanpaiBand ? ' active' : '');
-    return '<div class="' + cls + '" onclick="setSanpaiBand(' + i + ')">' + b[0] + '〜' + b[1] + '位</div>';
+    return '<div class="' + cls + '" onclick="setSanpaiBand(' + i + ')">' + b[0] + '〜' + Math.min(b[1], total) + '位</div>';
   }).join('');
 }
 
@@ -2763,7 +2767,7 @@ function renderSanpaiChart_() {
   const band = SANPAI_BANDS[sanpaiBand];
   const rows = d.list.filter(function(r) { return r.rank >= band[0] && r.rank <= band[1]; });
   document.getElementById('sanpai-chart-note').textContent =
-    band[0] + '〜' + band[1] + '位の月別推移（単位: 千円）';
+    band[0] + '〜' + (rows.length ? rows[rows.length - 1].rank : band[1]) + '位の月別推移（単位: 千円）';
 
   const palette = ['#1F4E78', '#2E8B57', '#C0504D', '#8064A2', '#4BACC6',
                    '#F79646', '#9BBB59', '#D99694', '#4F81BD', '#948A54'];
