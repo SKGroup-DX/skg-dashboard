@@ -613,7 +613,7 @@
 
   /* 一覧表（新設新規・受注案件・施設見学など）の行編集ボタン（共通） */
 
-  /* 月次データの取り込み欄（産廃売上トップ50） */
+  /* 月次データの取り込み欄（産廃売上トップ100） */
   .drop-zone {
     border: 2px dashed var(--border); border-radius: var(--radius);
     padding: 28px 16px; text-align: center; color: var(--muted);
@@ -698,8 +698,8 @@
       <div class="tab" onclick="openKanriNeageTab(this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29a2 2 0 0 0 2.83 0l7.17-7.17a2 2 0 0 0 0-2.83L12 2Z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>その他共有事項</div>
       <div class="tab" onclick="openUkakezanTab(this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.6"/></svg>売掛金未入金リスト</div>
       <div class="tab" onclick="openFuelTab(this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="17" rx="1"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 8h3l3 3v6a1.5 1.5 0 0 1-3 0v-2a1 1 0 0 0-1-1h-2"/></svg>燃料</div>
-      <div class="tab" onclick="openDanboruTab(this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-4 9 4-9 4z"/><path d="M3 8v8l9 4 9-4V8"/><line x1="12" y1="12" x2="12" y2="20"/></svg>段ボールトップ50</div>
-      <div class="tab" onclick="openSanpaiTab(this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="4" width="3" height="14"/></svg>産廃売上トップ50</div>
+      <div class="tab" onclick="openDanboruTab(this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-4 9 4-9 4z"/><path d="M3 8v8l9 4 9-4V8"/><line x1="12" y1="12" x2="12" y2="20"/></svg>段ボールトップ100</div>
+      <div class="tab" onclick="openSanpaiTab(this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="4" width="3" height="14"/></svg>産廃売上トップ100</div>
     </div>
     <div class="tab-divider"></div>
     <div class="tab-group">
@@ -863,7 +863,7 @@
     <div id="fuel-card-note"></div>
   </div>
 
-  <!-- 段ボールトップ50タブ -->
+  <!-- 段ボールトップ100タブ -->
   <div id="tab-danboru" class="tab-content">
     <div class="controls" style="background:none;border:none;padding:0;margin-bottom:14px;gap:12px;">
       <label>集計単位</label>
@@ -907,7 +907,7 @@
     </div>
   </div>
 
-  <!-- 産廃売上トップ50タブ -->
+  <!-- 産廃売上トップ100タブ -->
   <div id="tab-sanpai" class="tab-content">
     <div class="controls" style="background:none;border:none;padding:0;margin-bottom:14px;gap:12px;">
       <label>集計単位</label>
@@ -2345,7 +2345,7 @@ async function deleteHr_(id) {
 
 
 // ============================================================
-// 段ボールトップ50（排出量ランキング）
+// 段ボールトップ100（排出量ランキング）
 // ============================================================
 // 明細は約1,900件あり全件を送ると重いため、集計とランキングはGAS側で行い、
 // 上位50件（各月の推移つき）だけを受け取る。順位帯の切り替えはこの中で完結する。
@@ -2470,18 +2470,18 @@ function renderDanboru() {
   const periodLabel = scope.length
     ? (scope.length === 1 ? scope[0] : scope[0] + '〜' + scope[scope.length - 1] + '（' + scope.length + 'ヶ月）')
     : '-';
-  const top50 = d.list.reduce(function(a, r) { return a + r.total; }, 0);
+  const topSum = d.list.reduce(function(a, r) { return a + r.total; }, 0);
 
   kpi.innerHTML =
       kpiCard_('対象期間', periodLabel, '', true)
     + kpiCard_('全体の排出量', fmtT_(d.totalAll, 0), 't')
-    + kpiCard_('トップ50の合計', fmtT_(top50, 0), 't')
-    + kpiCard_('トップ50の構成比', d.totalAll ? (top50 / d.totalAll * 100).toFixed(1) : '0', '%');
+    + kpiCard_('トップ100の合計', fmtT_(topSum, 0), 't')
+    + kpiCard_('トップ100の構成比', d.totalAll ? (topSum / d.totalAll * 100).toFixed(1) : '0', '%');
 
   renderDanboruBandTabs_();
   renderDanboruChart_();
 
-  // ランキング表（トップ50を全件）
+  // ランキング表（トップ100を全件）
   let html = '<div class="card"><h2>排出量ランキング トップ' + d.list.length
     + '<span style="float:right;font-size:var(--fs-sm);color:var(--muted);font-weight:400;">'
     + (d.unit === 'customer' ? '得意先別' : '現場別') + '　除外 ' + (d.excludedCount || 0) + '件</span></h2>'
@@ -2591,8 +2591,8 @@ function toggleDanboruSeries_(i) {
 }
 
 // ============================================================
-// 産廃売上トップ50
-//   段ボールトップ50と同じ作りだが、単位が円（画面では千円）である点と、
+// 産廃売上トップ100
+//   段ボールトップ100と同じ作りだが、単位が円（画面では千円）である点と、
 //   現場名だけでは会社が分からないため凡例に得意先名も添える点が異なる。
 // ============================================================
 let cachedSanpai = null;          // 直近に取得した集計結果
@@ -2714,18 +2714,18 @@ function renderSanpai() {
   const periodLabel = scope.length
     ? (scope.length === 1 ? scope[0] : scope[0] + '〜' + scope[scope.length - 1] + '（' + scope.length + 'ヶ月）')
     : '-';
-  const top50 = d.list.reduce(function(a, r) { return a + r.total; }, 0);
+  const topSum = d.list.reduce(function(a, r) { return a + r.total; }, 0);
 
   kpi.innerHTML =
       kpiCard_('対象期間', periodLabel, '', true)
     + kpiCard_('全体の売上', fmtSen_(d.totalAll), '千円')
-    + kpiCard_('トップ50の合計', fmtSen_(top50), '千円')
-    + kpiCard_('トップ50の構成比', d.totalAll ? (top50 / d.totalAll * 100).toFixed(1) : '0', '%');
+    + kpiCard_('トップ100の合計', fmtSen_(topSum), '千円')
+    + kpiCard_('トップ100の構成比', d.totalAll ? (topSum / d.totalAll * 100).toFixed(1) : '0', '%');
 
   renderSanpaiBandTabs_();
   renderSanpaiChart_();
 
-  // ランキング表（トップ50を全件）
+  // ランキング表（トップ100を全件）
   let html = '<div class="card"><h2>売上ランキング トップ' + d.list.length
     + '<span style="float:right;font-size:var(--fs-sm);color:var(--muted);font-weight:400;">'
     + (d.unit === 'customer' ? '得意先別' : '現場別') + '　除外 ' + (d.excludedCount || 0) + '件</span></h2>'
@@ -2829,7 +2829,7 @@ function toggleSanpaiSeries_(i) {
 }
 
 // ============================================================
-// ファイルの取り込み（産廃売上トップ50・段ボールトップ50 共通）
+// ファイルの取り込み（産廃売上トップ100・段ボールトップ100 共通）
 //   基幹システムの書き出しは月ごとに行の並びが変わるため、貼り付けでは列がずれる。
 //   ファイルをそのまま受け取り、得意先コード＋現場コードで照合して該当月だけを更新する。
 //   2つのタブは画面の置き場所と単位が違うだけなので、その差を下の設定表に閉じ込めている。
